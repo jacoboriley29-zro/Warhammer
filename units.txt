@@ -1,0 +1,45 @@
+# Each unit is a block separated by a line with ---
+# Keys are UPPERCASE followed by a colon. Lines starting with # are ignored.
+# Weapon and ability fields use | to separate columns.
+# NOTE: sample numbers are placeholders. Check them against your codex.
+
+UNIT: Riptide
+FACTION: T'au Empire
+POINTS: 1 model = 180
+M: 10"
+T: 11
+SV: 2+
+INV: 5+
+W: 14
+LD: 7+
+OC: 3
+CORE: Deep Strike
+FACTION ABILITY: For the Greater Good
+ABILITY: Nova Reactor | Once per battle, you can activate the nova reactor in your Shooting phase for a bonus to its weapons.
+RANGED: Heavy burst cannon | 18" | 12 | 4+ | 6 | -1 | 1 | Devastating Wounds, Sustained Hits 1
+RANGED: Ion accelerator (standard) | 72" | 3 | 4+ | 8 | -2 | 3 | Blast
+RANGED: Twin smart missile system | 30" | 4 | 4+ | 5 | 0 | 1 | Indirect Fire, Twin-linked
+MELEE: Fusion blades | Melee | 3 | 4+ | 8 | -2 | 2 | Melta 2
+COMPOSITION: 1 Riptide
+WARGEAR: This model is equipped with a heavy burst cannon, an ion accelerator, a twin smart missile system and fusion blades.
+KEYWORDS: Vehicle, Walker, Fly, Battlesuit, Riptide
+FACTION KEYWORDS: T'au Empire
+
+---
+
+UNIT: Kroot Carnivores
+FACTION: T'au Empire
+POINTS: 10 models = 65 | 20 models = 130
+M: 7"
+T: 4
+SV: 6+
+W: 2
+LD: 7+
+OC: 2
+CORE: Scouts 7"
+ABILITY: Fieldcraft | Models in this unit gain the Benefit of Cover while on or within a terrain feature.
+RANGED: Kroot rifle | 24" | 2 | 4+ | 4 | 0 | 1 |
+MELEE: Kroot rifle (melee) | Melee | 2 | 4+ | 4 | 0 | 1 |
+COMPOSITION: 10-20 Kroot Carnivores
+KEYWORDS: Infantry, Kroot
+FACTION KEYWORDS: T'au Empire
