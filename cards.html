@@ -8,6 +8,15 @@
 </head>
 <body>
 
+<div>
+  <ul class="navbar">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="tau.html">Tau</a></li>
+    <li><a href="admech.html">AdMech</a></li>
+    <li><a class="active">Claude Test</a></li>
+  </ul>
+</div>
+
 <div id="out"></div>
 
 <script>
@@ -56,7 +65,7 @@ function weaponTable(rows, ranged) {
   const head = ranged ? ["RANGED WEAPONS","RANGE","A","BS","S","AP","D"] : ["MELEE WEAPONS","RANGE","A","WS","S","AP","D"];
   const body = rows.map(r => {
     const c = cols(r);
-    const abil = c[7] ? `<tr><td></td><td class="wabil" colspan="6">${esc(c[7])}</td></tr>` : "";
+    const abil = c[7] ? `<tr class="wabil-row"><td class="wabil" colspan="7">${esc(c[7])}</td></tr>` : "";
     return `<tr><td class="wname">${esc(c[0])}</td>${[1,2,3,4,5,6].map(i=>`<td>${esc(c[i])}</td>`).join("")}</tr>${abil}`;
   }).join("");
   return `<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
