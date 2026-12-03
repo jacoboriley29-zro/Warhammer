@@ -30,6 +30,9 @@
   .side { border-left:1px solid var(--line); background:rgba(0,0,0,.15); }
   @media (max-width:700px){ .side { border-left:0; border-top:1px solid var(--line); } }
 
+  .ds-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 24px; padding:10px 16px; border-top:1px solid var(--line); font-size:.8rem; }
+  .ds-foot b { color:var(--accent); text-transform:uppercase; letter-spacing:.08em; font-size:.7rem; margin-right:4px; }
+
   h3 { margin:14px 0 6px; font-size:.8rem; text-transform:uppercase; letter-spacing:.1em; color:var(--accent2);
        border-bottom:1px solid var(--line); padding-bottom:3px; }
   h3:first-child { margin-top:0; }
@@ -46,6 +49,13 @@
   .tag { display:inline-block; font-size:.75rem; background:#2b303a; border-radius:4px; padding:1px 6px; margin:2px 2px 0 0; }
   .core { color:var(--muted); font-size:.85rem; }
   .err { color:#ff8080; }
+
+  .inline-row { display:flex; align-items:baseline; gap:10px; margin:14px 0 6px;
+              border-bottom:1px solid var(--line); padding-bottom:3px; }
+  .inline-row h3 { margin:0; padding:0; border:0; white-space:nowrap; }
+  .inline-row span { font-size:.88rem; color:var(--muted); }
+
+  .ds-drones { padding:10px 16px 14px; border-top:1px solid var(--line); }
 
 /* NAV BAR */
 
