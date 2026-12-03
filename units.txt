@@ -2,10 +2,12 @@
 # Keys are UPPERCASE followed by a colon. Lines starting with # are ignored.
 # Weapon and ability fields use | to separate columns.
 # NOTE: sample numbers are placeholders. Check them against your codex.
+# Shooting drone: name + 6 stats (range, A, BS, S, AP, D), then optional weapon abilities
+# Non-shooting drone: just name | ability text
 
 UNIT: Riptide
 FACTION: T'au Empire
-POINTS: 1 model = 190
+POINTS: 1 model = 215
 M: 10"
 T: 9
 SV: 2+
@@ -15,31 +17,220 @@ LD: 7+
 OC: 4
 CORE: Deadly Demise D6
 FACTION ABILITY: For the Greater Good
-ABILITY: Nova Reactor | Once per battle, you can activate the nova reactor in your Shooting phase for a bonus to its weapons.
+ABILITY: Battlesuit Support System | Can shoot after falling back
+ABILITY: Nova Charge | Once per battle, select one ranged weapon to have the Devastating Wounds abiity
+ABILITY: Weapon Suppot System | Ignore any or all modifiers to the Hit roll
 RANGED: Ion accelerator - standard | 72" | 6 | 4+ | 9 | -2 | 3 |
 RANGED: Ion accelerator - supercharge | 72" | 6 | 4+ | 10 | -3 | 4 | Hazardous
 RANGED: Twin smart missile system | 30" | 3 | 4+ | 5 | 0 | 1 | Indirect Fire, Twin-linked
 MELEE: Riptide fists | Melee | 6 | 5+ | 6 | 0 | 2 |
-COMPOSITION: 1 Riptide
-WARGEAR: This model is equipped with an ion accelerator, a twin smart missile system and Riptide fists.
+DRONE: Missile Drone | 30" | 2 | 5+ | 7 | -1 | 2 |
+#COMPOSITION: 1 Riptide
+WARGEAR: 1 ion accelerator, 1 twin smart missile system, 2 Missile drones and 1 Riptide fists
 KEYWORDS: Vehicle, Walker, Fly, Battlesuit, Riptide
 FACTION KEYWORDS: T'au Empire
+DAMAGED: 1-4 | Each time this model makes an attack, subtract 1 from the Hit roll
 
 ---
 
 UNIT: Kroot Carnivores
 FACTION: T'au Empire
-POINTS: 10 models = 65 | 20 models = 130
+POINTS: 10 models = 65
 M: 7"
-T: 4
+T: 3
 SV: 6+
-W: 2
+W: 1
 LD: 7+
 OC: 2
+CORE: Scouts 7", Stealth
+ABILITY: Fieldcraft | At the end of your Command phase, sticky an objective marker with your OC
+RANGED: Kroot rifle | 24" | 1 | 4+ | 4 | 0 | 1 | Rapid Fire 1
+RANGED: Tanglebomb launcher | 24" | D3 | 4+ | 5 | 0 | 1 | Blast
+RANGED: Kroot pistol | 12" | 1 | 4+ | 4 | 0 | 1 | Pistol
+MELEE: Close combat weapon | Melee | 2 | 3+ | 4 | 0 | 1 |
+#COMPOSITION: 10 Kroot Carnivores
+WARGEAR: 1 Tanglebomb launcher, 9 Kroot rifles, 10 Kroot pistols and 10 Close combat weapons
+KEYWORDS: Infantry, Kroot, Carnivores, Grenades
+FACTION KEYWORDS: T'au Empire
+
+---
+
+UNIT: Hammerhead Gunship
+FACTION: T'au Empire
+POINTS: 1 model = 150
+M: 10"
+T: 10
+SV: 3+
+W: 14
+LD: 7+
+OC: 3
+CORE: Deadly Demise D3
+FACTION ABILITY: For the Greater Good
+ABILITY: Armour Hunter | Add 1 to the Hit Roll if attacking a MONSTER or VEHICLE
+ABILITY: Targeting Array | You can re-roll one Hit roll or one Wound roll when shooting
+RANGED: Railgun | 72" | 1 | 4+ | 20 | -5 | D6+6 | Heavy | Devastating Wounds
+RANGED: Seeker Missile | 48" | 1 | 4+ | 14 | -3 | D6+1 | One shot
+RANGED: Accelerator burst cannon | 18" | 4 | 4+ | 6 | -1 | 1
+MELEE: Armoured hull | Melee | 3 | 5+ | 6 | 0 | 1
+WARGEAR: 1 Railgun, 2 accelerator burst cannons and 1 Armoured hull
+KEYWORDS: Vehicle, Fly, Frame, Hammerhead Gunship
+FACTION KEYWORDS: T'au Empire
+DAMAGED: 1-5 | Each time this model makes an attack, subtract 1 from the Hit roll
+
+---
+
+UNIT: Crisis Sunforge Battlesuits
+FACTION: T'au Empire
+POINTS: 3 models = 125
+M: 10"
+T: 5
+SV: 3+
+INV: 4+
+W: 4
+LD: 7+
+OC: 2
+CORE: Deep Strike
+FACTION ABILITY: For the Greater Good
+ABILITY: Sunforge | When shooting a MONSTER or VEHICLE, you can re-roll the Wound roll and the Damage roll
+RANGED: Fusion Blaster | 12" | 1 | 4+ | 9 | -4 | D6 | Melta 2
+MELEE: Battlesuit fists | Melee | 3 | 5+ | 5 | 0 | 1
+DRONE: Shield drone | Add 1 to the Wound characteristic
+DRONE: Marker drone | Can do markerlights even if it has Advanced
+WARGEAR: 6 Fusion blasters and 3 Battlesuit fists
+KEYWORDS: Vehicle, Walker, Fly, Battlesuit, Crisis, Sunforge
+FACTION KEYWORDS: T'au Empire
+
+--- 
+
+UNIT: Vespid Stingwings
+FACTION: T'au Empire
+POINTS: 5 models = 70
+M: 12"
+T: 4
+SV: 4+
+W: 1
+LD: 7+
+OC: 1
+CORE: Deep Strike
+ABILITY: Airborne Agility: At the end of your opponent's turn, if this unit is not within Engagement Range of one or more enemy units, you can remove it from the battlefield
+RANGED: Neutron blaster | 18" | 2 | 4+ | 5 | -2 | 2 | Assault
+MELEE: Stingwing claws | Melee | 1 | 4+ | 4 | -1 | 1
+WARGEAR: 5 Neutron blasters and 5 Stingwing claws
+KEYWORDS: Infantry, Fly, Vespid Stingwings
+FACTION KEYWORDS: T'au Empire
+
+---
+
+UNIT: Stealth Battlesuits
+FACTION: T'au Empire
+POINTS: 5 models = 100
+M: 8"
+T: 4
+SV: 3+
+W: 2
+LD: 7+
+OC: 1
+CORE: Infiltrators, Stealth
+FACTION ABILITY: For the Greater Good
+ABILITY: Forward Observers | Each time this unit is an observer unit, each time a guided unit attacks the spotted unit, re-roll a Hit roll of 1 and Wound roll of 1
+RANGED: Burst cannon | 18" | 4 | 4+ | 5 | 0 | 1 | 
+RANGED: Fusion blaster | 12" | 4+ | 9 | -4 | D6 | Melta 2
+RANGED: Pulse pistol | 12" | 1 | 4+ | 5 | 0 | 1 | Pistol
+MELEE: Battlesuit fists | Melee | 2 | 5+ | 4 | 0 | 1
+DRONE: Gun drone | 20" | 2 | 5+ | 5 | 0 | 1 | Assault | Twin-Linked
+DRONE: Marker drone | Can do markerlights even if it has Advanced
+WARGEAR: 3 Burst cannon, 2 Fusion blaster, 1 Pulse pistol and 5 Battlesuit fists
+KEYWORDS: Infantry, Fly, Battlesuit, Grenades, Markerlight, Stealth
+FACTION KEYWORDS: T'au Empire
+
+---
+
+UNIT: Pathfinder Team
+FACTION: T'au Empire
+POINTS: 10 models = 100
 CORE: Scouts 7"
-ABILITY: Fieldcraft | Models in this unit gain the Benefit of Cover while on or within a terrain feature.
-RANGED: Kroot rifle | 24" | 2 | 4+ | 4 | 0 | 1 |
-MELEE: Kroot rifle (melee) | Melee | 2 | 4+ | 4 | 0 | 1 |
-COMPOSITION: 10-20 Kroot Carnivores
-KEYWORDS: Infantry, Kroot
+FACTION ABILITY: For the Greater Good
+ABILITY: Target Uploaded: Each time this model shoots at its spotted unit improve the BS characteristic by 1 and Ignores Cover
+M: 7"
+T: 3
+SV: 4+
+W: 1
+LD: 7+
+OC: 1
+RANGED: Ion rifle - standard | 30" | 3 | 5+ | 7 | -1 | 1 | Heavy
+RANGED: Ion rifle - standard | 30" | 3 | 5+ | 8 | -2 | 2 | Heavy, Hazardous
+RANGED: Pulse carbine | 20" | 2 | 4+ | 5 | 0 | 1
+RANGED: Semi-automatic grenade launcher - EMP | 18" | 1 | 4+ | 3 | 0 | 1 | Anti-Vehicle 4+ | Devastating Wounds
+RANGED: Semi-automatic grenade launcher - fusion | 18" | 1 | 4+ | 6 | -1 | 3
+RANGED: Pulse Pistol | 12" | 1 | 4+ | 5 | 0 | 1 | Pistol
+MELEE: Close combat weapon | Melee | 1 | 5+ | 3 | 0 | 1
+DRONE: Drone burst cannon | 18" | 4 | 5+ | 5 | 0 | 1
+DRONE: Marker drone | Can do markerlights even if it has Advanced
+WARGEAR: 3 Ion rifles, 1 Semi-automatic grenade launcher, 7 Pulse carbines, 10 Pulse pistols and 10 Close combat weapons
+KEYWORDS: Infantry, Grenades, Markerlight, Pathfinder Team
+FACTION KEYWORDS: T'au Empire
+
+---
+
+UNIT: Devilfish
+FACTION: T'au Empire
+POINTS: 1 model = 75
+CORE: Deadly Demise D3
+FACTION ABILITY: For the Greater Good
+ABILITY: Rapid Deployment | Units can disembark this Transport after it has Advanced but must make a Shock Disembark Move
+M: 12"
+T: 9
+SV: 3+
+W: 13
+LD: 7+
+OC: 2
+RANGED: Accelerator burst cannon | 18" | 4 | 4+ | 6 | -1 | 1 |
+RANGED: Seeker missile | 48" | 1 | 4+ | 14 | -3 | D6+1 | One shot
+RANGED: Smart missile system | 30" | 3 | 4+ | 5 | 0 | 1 | Indirect fire
+MELEE: Armoured hull | Melee | 3 | 5+ | 6 | 0 | 1 |
+WARGEAR: 1 Accelerator burst cannon, 2 Smart missile systems and 1 Armoured hull
+KEYWORDS: Vehicle, Fly, Frame, Transport, Dedicated Transport, Devilfish
+FACTION KEYWORDS: T'au Empire
+
+--- 
+
+UNIT: Cadre Fireblade
+FACTION: T'au Empire
+POINTS: 1 model = 50
+CORE: Leader
+FACTION ABILITY: For the Greater Good
+ABILITY: Volley Fire | While leading a unit add 1 to the Attacks characteristic of ranged weapons in the unit
+ABILITY: Crack Shot | On a Critical Wound the attack has an Armour Penetration characteristic of -3
+M: 6"
+T: 3
+SV: 4+
+W: 3
+LD: 7+
+OC: 1
+RANGED: Fireblade pulse rifle | 30" | 1 | 3+ | 5 | 0 | 2 | Rapid fire 1
+MELEE: Close combat weapon | Melee | 3 | 4+ | 3 | 0 | 1 |
+WARGEAR: 1 Fireblade pulse rifle and 1 Close combat weapon
+KEYWORDS: Infantry, Character, Grenades, Cadre Fireblade
+FACTION KEYWORDS: T'au Empire
+
+--- 
+
+UNIT: Breacher Team
+POINTS: 10 models = 80
+FACTION: T'au
+FACTION ABILITY: For the Greater Good
+ABILITY: Breach and Clear | Each time a model attacks an enemy on an objective marker you can re-roll the Wound roll
+M: 6"
+T: 3
+SV: 4+
+W: 1
+LD: 7+
+OC: 2
+RANGED: Pulse blaster | 10" | 2 | 3+ | 6 | -1 | 1 | Assault
+RANGED: Pulse pistol | 12" | 1 | 4+ | 5 | 0 | 1 | Pistol
+MELEE: Close combat weapon | Melee | 1 | 5+ | 3 | 0 | 1
+DRONE: Guardian drone | Every time a ranged attack is made against the unit, subtract 1 from the Wound roll
+DRONE: Shield drone | Add 1 to the Wound characteristic
+WARGEAR: 10 Pulse blasters, 10 Pulse pistols and 10 Close combat weapons
+KEYWORDS: Infantry, Battleline, Grenades, Markerlight, Fire Warrior, Breacher Team
 FACTION KEYWORDS: T'au Empire

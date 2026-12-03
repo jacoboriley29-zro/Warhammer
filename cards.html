@@ -26,7 +26,7 @@
    Keys are UPPERCASE then a colon. Repeatable keys (RANGED, MELEE,
    ABILITY, ...) stack. A line with no key continues the previous value.
    ============================================================ */
-const REPEATABLE = new Set(["RANGED","MELEE","ABILITY","FACTION ABILITY","WARGEAR ABILITY","LEADER","TRANSPORT","DAMAGED"]);
+const REPEATABLE = new Set(["RANGED","MELEE","ABILITY","FACTION ABILITY","WARGEAR ABILITY","LEADER","TRANSPORT","DAMAGED", "DRONE"]);
 const KEY_RE = /^([A-Z][A-Z ]*?)\s*:\s*(.*)$/;
 
 function parseUnits(text) {
@@ -59,6 +59,9 @@ function parseBlock(block) {
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cols = s => s.split("|").map(x => x.trim());
 const tags = s => s ? s.split(",").map(t => `<span class="tag">${esc(t.trim())}</span>`).join("") : "";
+const inline = (title, text) => text
+  ? `<div class="inline-row"><h3>${title}</h3><span>${esc(text)}</span></div>`
+  : "";
 
 function weaponTable(rows, ranged) {
   if (!rows?.length) return "";
@@ -69,6 +72,29 @@ function weaponTable(rows, ranged) {
     return `<tr><td class="wname">${esc(c[0])}</td>${[1,2,3,4,5,6].map(i=>`<td>${esc(c[i])}</td>`).join("")}</tr>${abil}`;
   }).join("");
   return `<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function droneTable(rows) {
+  if (!rows?.length) return "";
+  const data = rows.map(cols);
+  const anyShoots = data.some(c => c.length >= 7);
+  const n = anyShoots ? 7 : 1;   // how many columns the table has
+
+  const head = anyShoots
+    ? ["DRONES","RANGE","A","BS","S","AP","D"].map(h => `<th>${h}</th>`).join("")
+    : `<th>DRONES</th>`;
+
+  const body = data.map(c => {
+    if (c.length >= 7) {   // shooting drone: same layout as a ranged weapon row
+      const abil = c[7] ? `<tr class="wabil-row"><td class="wabil" colspan="7">${esc(c[7])}</td></tr>` : "";
+      return `<tr><td class="wname">${esc(c[0])}</td>${[1,2,3,4,5,6].map(i => `<td>${esc(c[i])}</td>`).join("")}</tr>${abil}`;
+    }
+    // non-shooting drone: name row, then its ability text underneath
+    return `<tr><td class="wname" colspan="${n}">${esc(c[0])}</td></tr>` +
+           `<tr class="wabil-row"><td class="wabil" colspan="${n}">${esc(c.slice(1).join(" | "))}</td></tr>`;
+  }).join("");
+
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
 function abilityList(rows) {
@@ -101,23 +127,28 @@ function renderUnit(u) {
       <div class="main">
         ${weaponTable(u.RANGED, true)}
         ${weaponTable(u.MELEE, false)}
-        ${section("Abilities",
-          (u.CORE ? `<div class="ability core"><b>Core:</b> ${esc(u.CORE)}</div>` : "") +
-          (u["FACTION ABILITY"]?.length ? `<div class="ability core"><b>Faction:</b> ${esc(u["FACTION ABILITY"].join(", "))}</div>` : "") +
-          abilityList(u.ABILITY))}
-        ${section("Wargear Abilities", abilityList(u["WARGEAR ABILITY"]))}
-        ${section("Damaged", abilityList(u.DAMAGED))}
+        ${droneTable(u.DRONE)}
       </div>
 
       <aside class="side">
+        ${inline("Core Abilities", u.CORE)}
+        ${inline("Army Rules", u["FACTION ABILITY"]?.join(", "))}
+        ${section("Abilities", abilityList(u.ABILITY))}
         ${section("Unit Composition", u.COMPOSITION ? `<div class="ability">${esc(u.COMPOSITION)}</div>` : "")}
         ${section("Wargear Options", u.WARGEAR ? `<div class="ability">${esc(u.WARGEAR)}</div>` : "")}
         ${section("Leader", abilityList(u.LEADER))}
         ${section("Transport", abilityList(u.TRANSPORT))}
-        ${section("Keywords", tags(u.KEYWORDS))}
-        ${section("Faction Keywords", tags(u["FACTION KEYWORDS"]))}
+        ${section("Wargear Abilities", abilityList(u["WARGEAR ABILITY"]))}
+        ${section("Damaged", abilityList(u.DAMAGED))}
       </aside>
     </div>
+
+    ${u.KEYWORDS || u["FACTION KEYWORDS"] ? `
+    <footer class="ds-foot">
+      ${u.KEYWORDS ? `<div><b>Keywords:</b> ${tags(u.KEYWORDS)}</div>` : ""}
+      ${u["FACTION KEYWORDS"] ? `<div><b>Faction Keywords:</b> ${tags(u["FACTION KEYWORDS"])}</div>` : ""}
+    </footer>` : ""}
+
   </article>`;
 }
 
@@ -126,7 +157,7 @@ function renderUnit(u) {
    ============================================================ */
 function renderAll(text) {
   const out = document.getElementById("out");
-  const units = parseUnits(text);
+  const units = parseUnits(text).sort((a, b) => a.UNIT.localeCompare(b.UNIT, undefined, { sensitivity: "base", numeric: true }));
   out.innerHTML = units.length ? units.map(renderUnit).join("") : `<p class="err">No units found. Each block needs a UNIT: line.</p>`;
 }
 
