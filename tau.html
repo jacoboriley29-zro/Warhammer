@@ -1,20 +1,180 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tau</title>
-    <link rel="stylesheet" href="datasheet.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tau</title>
+<link rel="stylesheet" href="datasheet.css">
 </head>
 <body>
-    <h1>Tau</h1>
-    <div>
-        <ul class="navbar">
-            <li><a href="index.html">Home</a></li>
-            <li><a class="active">Tau</a></li>
-            <li><a href="admech.html">AdMech</a></li>
-            <li><a href="cards.html">Claude Test</a></li>
-        </ul>
+
+<div>
+  <ul class="navbar">
+    <li><a href="index.html">Home</a></li>
+      <li><a class="active">Tau</a></li>
+    <li><a href="admech.html">AdMech</a></li>
+  </ul>
+</div>
+
+<div id="out"></div>
+
+<script>
+/* ============================================================
+   1. PARSER: text -> array of unit objects
+   Unit blocks are separated by a line containing only ---
+   Keys are UPPERCASE then a colon. Repeatable keys (RANGED, MELEE,
+   ABILITY, ...) stack. A line with no key continues the previous value.
+   ============================================================ */
+const REPEATABLE = new Set(["RANGED","MELEE","ABILITY","FACTION ABILITY","WARGEAR ABILITY","LEADER","TRANSPORT","DAMAGED", "DRONE"]);
+const KEY_RE = /^([A-Z][A-Z ]*?)\s*:\s*(.*)$/;
+
+function parseUnits(text) {
+  return text.split(/^\s*---\s*$/m).map(b => parseBlock(b)).filter(u => u && u.UNIT);
+}
+
+function parseBlock(block) {
+  const u = {};
+  let lastKey = null, lastIdx = null;
+  for (const raw of block.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const m = line.match(KEY_RE);
+    if (m) {
+      const [, key, val] = m;
+      lastKey = key;
+      if (REPEATABLE.has(key)) { (u[key] ||= []).push(val); lastIdx = u[key].length - 1; }
+      else { u[key] = val; lastIdx = null; }
+    } else if (lastKey) {            // continuation line
+      if (lastIdx !== null) u[lastKey][lastIdx] += " " + line;
+      else u[lastKey] += " " + line;
+    }
+  }
+  return u;
+}
+
+/* ============================================================
+   2. RENDERER: unit object -> datasheet HTML
+   ============================================================ */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cols = s => s.split("|").map(x => x.trim());
+const tags = s => s ? s.split(",").map(t => `<span class="tag">${esc(t.trim())}</span>`).join("") : "";
+const inline = (title, text) => text
+  ? `<div class="inline-row"><h3>${title}</h3><span>${esc(text)}</span></div>`
+  : "";
+
+function weaponTable(rows, ranged) {
+  if (!rows?.length) return "";
+  const head = ranged ? ["RANGED WEAPONS","RANGE","A","BS","S","AP","D"] : ["MELEE WEAPONS","RANGE","A","WS","S","AP","D"];
+  const body = rows.map(r => {
+    const c = cols(r);
+    const abil = c[7] ? `<tr class="wabil-row"><td class="wabil" colspan="7">${esc(c[7])}</td></tr>` : "";
+    return `<tr><td class="wname">${esc(c[0])}</td>${[1,2,3,4,5,6].map(i=>`<td>${esc(c[i])}</td>`).join("")}</tr>${abil}`;
+  }).join("");
+  return `<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function droneTable(rows) {
+  if (!rows?.length) return "";
+  const data = rows.map(cols);
+  const anyShoots = data.some(c => c.length >= 7);
+  const n = anyShoots ? 7 : 1;   // how many columns the table has
+
+  const head = anyShoots
+    ? ["DRONES","RANGE","A","BS","S","AP","D"].map(h => `<th>${h}</th>`).join("")
+    : `<th>DRONES</th>`;
+
+  const body = data.map(c => {
+    if (c.length >= 7) {   // shooting drone: same layout as a ranged weapon row
+      const abil = c[7] ? `<tr class="wabil-row"><td class="wabil" colspan="7">${esc(c[7])}</td></tr>` : "";
+      return `<tr><td class="wname">${esc(c[0])}</td>${[1,2,3,4,5,6].map(i => `<td>${esc(c[i])}</td>`).join("")}</tr>${abil}`;
+    }
+    // non-shooting drone: name row, then its ability text underneath
+    return `<tr><td class="wname" colspan="${n}">${esc(c[0])}</td></tr>` +
+           `<tr class="wabil-row"><td class="wabil" colspan="${n}">${esc(c.slice(1).join(" | "))}</td></tr>`;
+  }).join("");
+
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function abilityList(rows) {
+  return (rows||[]).map(r => {
+    const [name, ...rest] = cols(r);
+    return `<div class="ability"><b>${esc(name)}</b>${rest.length ? ": " + esc(rest.join(" | ")) : ""}</div>`;
+  }).join("");
+}
+
+function renderUnit(u) {
+  const stat = (k, v, cls="") => v ? `<div class="stat ${cls}"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>` : "";
+  const section = (title, html) => html ? `<h3>${title}</h3>${html}` : "";
+  // SV box with the invulnerable save as a half-height box attached underneath
+  const sv = u.SV ? `<div class="stat-col">${stat("SV", u.SV, u.INV ? "has-inv" : "")}${u.INV ? `<div class="inv"><span class="k">INV</span>${esc(u.INV)}</div>` : ""}</div>` : "";
+
+  const points = (u.POINTS || "").split("|").map(p => esc(p.trim())).filter(Boolean).join("<br>");
+
+   // +1 wounds if the unit has one or more Shield Drone in its DRONE lines
+  const shields = (u.DRONE || []).filter(d => /shield drone/i.test(cols(d)[0])).length;
+  const wounds = shields && !isNaN(parseInt(u.W)) ? String(parseInt(u.W) + shields) : u.W;
+
+  return `
+  <article class="ds">
+    <header class="ds-head">
+      <div><div class="faction">${esc(u.FACTION)}</div><h2>${esc(u.UNIT)}</h2></div>
+      <div class="points">${points ? "<b>Points</b><br>" + points : ""}</div>
+    </header>
+
+    <div class="stats">
+      ${stat("M",u.M)}${stat("T",u.T)}${sv}${stat("W", wounds, shields ? "boosted" : "")}${stat("LD",u.LD)}${stat("OC",u.OC)}
     </div>
+
+    <div class="body">
+      <div class="main">
+        ${weaponTable(u.RANGED, true)}
+        ${weaponTable(u.MELEE, false)}
+        ${droneTable(u.DRONE)}
+      </div>
+
+      <aside class="side">
+        ${inline("Core Abilities", u.CORE)}
+        ${inline("Army Rules", u["FACTION ABILITY"]?.join(", "))}
+        ${section("Abilities", abilityList(u.ABILITY))}
+        ${section("Unit Composition", u.COMPOSITION ? `<div class="ability">${esc(u.COMPOSITION)}</div>` : "")}
+        ${section("Wargear Options", u.WARGEAR ? `<div class="ability">${esc(u.WARGEAR)}</div>` : "")}
+        ${section("Leader", abilityList(u.LEADER))}
+        ${section("Transport", abilityList(u.TRANSPORT))}
+        ${section("Wargear Abilities", abilityList(u["WARGEAR ABILITY"]))}
+        ${section("Damaged", abilityList(u.DAMAGED))}
+      </aside>
+    </div>
+
+    ${u.KEYWORDS || u["FACTION KEYWORDS"] ? `
+    <footer class="ds-foot">
+      ${u.KEYWORDS ? `<div><b>Keywords:</b> ${tags(u.KEYWORDS)}</div>` : ""}
+      ${u["FACTION KEYWORDS"] ? `<div><b>Faction Keywords:</b> ${tags(u["FACTION KEYWORDS"])}</div>` : ""}
+    </footer>` : ""}
+
+  </article>`;
+}
+
+/* ============================================================
+   3. WIRING
+   ============================================================ */
+function renderAll(text) {
+  const out = document.getElementById("out");
+  const units = parseUnits(text).sort((a, b) => a.UNIT.localeCompare(b.UNIT, undefined, { sensitivity: "base", numeric: true }));
+  out.innerHTML = units.length ? units.map(renderUnit).join("") : `<p class="err">No units found. Each block needs a UNIT: line.</p>`;
+}
+
+async function loadUnits() {
+  try {
+    const res = await fetch("tauds.txt", { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    renderAll(await res.text());
+  } catch {
+    document.getElementById("out").innerHTML =
+      `<p class="err">Couldn't load tauds.txt. Make sure it's in the same folder as this page and the page is served over http (not opened straight from disk).</p>`;
+  }
+}
+loadUnits();
+</script>
 </body>
 </html>
