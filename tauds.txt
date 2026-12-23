@@ -7,7 +7,7 @@
 
 UNIT: Riptide
 FACTION: T'au Empire
-POINTS: 1 model = 215
+POINTS: 1 model = 180
 M: 10"
 T: 9
 SV: 2+
@@ -148,7 +148,7 @@ FACTION KEYWORDS: T'au Empire
 
 UNIT: Pathfinder Team
 FACTION: T'au Empire
-POINTS: 10 models = 100
+POINTS: 10 models = 85
 CORE: Scouts 7"
 FACTION ABILITY: For the Greater Good
 ABILITY: Target Uploaded: Each time this model shoots at its spotted unit improve the BS characteristic by 1 and Ignores Cover
@@ -197,7 +197,7 @@ FACTION KEYWORDS: T'au Empire
 
 UNIT: Cadre Fireblade
 FACTION: T'au Empire
-POINTS: 1 model = 50
+POINTS: 1 model = 40
 CORE: Leader
 FACTION ABILITY: For the Greater Good
 ABILITY: Volley Fire | While leading a unit add 1 to the Attacks characteristic of ranged weapons in the unit
